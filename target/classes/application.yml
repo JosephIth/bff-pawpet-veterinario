@@ -1,0 +1,70 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: bff-pawpet-veterinario
+  main:
+    web-application-type: reactive
+    allow-bean-definition-overriding: true
+  
+  # Configuración de WebClient para llamadas a microservicios
+  cloud:
+    openfeign:
+      httpclient:
+        enabled: false
+      okhttp:
+        enabled: false
+
+# URLs de microservicios
+microservices:
+  auth:
+    url: http://localhost:3001
+  patient:
+    url: http://localhost:8082
+  hospitalization:
+    url: http://localhost:8083
+  inventory:
+    url: http://localhost:8080
+
+# Configuración de Resilience4j (Circuit Breaker)
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 5s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s
+
+# Configuración de WebClient timeouts
+app:
+  webclient:
+    connect-timeout: 2000ms
+    read-timeout: 3000ms
+    write-timeout: 2000ms
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.pawpet.bff: DEBUG
+    org.springframework.web: INFO
+    org.springframework.web.reactive: DEBUG
